@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download</title>
+<meta name="claude:search" content="A single-purpose download page with an animated gradient background, a glass card, floating particles, and a button that downloads one file.">
+<style>
+  :root {
+    --bg1: #030110;
+    --bg2: #14082e;
+    --bg3: #070b24;
+    --accent1: #b07cff;
+    --accent2: #5ea8ff;
+    --accent3: #8f6bff;
+    --text: #f5f7ff;
+    --muted: #aab3d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg3), #050a2a);
+    background-size: 400% 400%;
+    animation: shift 16s ease infinite;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+  }
+  @keyframes shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* glowing orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.3;
+    z-index: 0;
+    animation: float 14s ease-in-out infinite;
+  }
+  .orb.a { width: 340px; height: 340px; background: var(--accent1); top: -80px; left: -60px; }
+  .orb.b { width: 300px; height: 300px; background: var(--accent2); bottom: -90px; right: -40px; animation-delay: -5s; }
+  .orb.c { width: 220px; height: 220px; background: var(--accent3); top: 40%; left: 60%; animation-delay: -9s; opacity: 0.35; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.08); }
+    66% { transform: translate(-30px, 25px) scale(0.95); }
+  }
+
+  canvas#particles {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    padding: 44px 32px 36px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    text-align: center;
+    animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .icon {
+    width: 88px; height: 88px;
+    margin: 0 auto 22px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    display: grid; place-items: center;
+    box-shadow: 0 12px 40px rgba(176, 124, 255, 0.45);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .icon svg { width: 40px; height: 40px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes pulse {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .brand {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff, var(--accent2), var(--accent1));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 6s linear infinite;
+  }
+  @keyframes sheen { to { background-position: 200% center; } }
+
+  .sub {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 26px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text);
+  }
+
+  button.download {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 17px 24px;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a1140;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--accent3), var(--accent1), var(--accent2));
+    background-size: 200% 100%;
+    box-shadow: 0 14px 36px rgba(142, 107, 255, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.6s ease;
+  }
+  button.download:hover {
+    transform: translateY(-2px) scale(1.01);
+    background-position: 100% 0;
+    box-shadow: 0 18px 44px rgba(94, 168, 255, 0.45);
+  }
+  button.download:active { transform: scale(0.98); }
+  button.download::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -75%;
+    width: 50%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.7), transparent);
+    transform: skewX(-20deg);
+    transition: none;
+  }
+  button.download:hover::after {
+    left: 130%;
+    transition: left 0.8s ease;
+  }
+  button.download:focus-visible { outline: 3px solid var(--accent2); outline-offset: 3px; }
+
+  .progress {
+    margin-top: 20px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .progress.on { opacity: 1; }
+  .progress span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1), var(--accent3));
+    transition: width 0.25s linear;
+  }
+  .status {
+    margin-top: 12px;
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .footer {
+    margin-top: 26px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="orb c"></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<main class="card">
+  <div class="icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3v12"/>
+      <path d="M7 10l5 5 5-5"/>
+      <path d="M5 21h14"/>
+    </svg>
+  </div>
+
+  <p class="brand">Candice</p>
+  <h1>Download</h1>
+  <p class="sub">One click and it's yours. Fast, safe, no sign-up.</p>
+
+  <div class="meta">
+    <span class="chip" id="fname">file.txt</span>
+    <span class="chip" id="fsize">~ 1 KB</span>
+  </div>
+
+  <button class="download" id="dl" type="button">Download now</button>
+
+  <div class="progress" id="prog"><span id="bar"></span></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <p class="footer">Virus-free &middot; Secure download</p>
+</main>
+
+<script>
+  // ==== CONFIGURE HERE ====
+  // Set FILE_URL to a real file link (e.g. "https://example.com/app.zip").
+  // Leave it empty to download a sample file generated in the browser.
+  const FILE_URL = "";
+  const FILE_NAME = "file.txt";
+  const FILE_SIZE_LABEL = "~ 1 KB";
+  // ========================
+
+  document.getElementById("fname").textContent = FILE_NAME;
+  document.getElementById("fsize").textContent = FILE_SIZE_LABEL;
+
+  const btn = document.getElementById("dl");
+  const prog = document.getElementById("prog");
+  const bar = document.getElementById("bar");
+  const status = document.getElementById("status");
+
+  function triggerSave(href, name) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  btn.addEventListener("click", () => {
+    btn.disabled = true;
+    btn.textContent = "Preparing...";
+    prog.classList.add("on");
+    bar.style.width = "0%";
+    status.textContent = "";
+
+    let p = 0;
+    const timer = setInterval(() => {
+      p = Math.min(p + Math.random() * 18 + 6, 100);
+      bar.style.width = p + "%";
+      if (p >= 100) {
+        clearInterval(timer);
+        finish();
+      }
+    }, 180);
+
+    function finish() {
+      if (FILE_URL) {
+        triggerSave(FILE_URL, FILE_NAME);
+      } else {
+        const blob = new Blob(
+          ["Thanks for downloading!\n\nReplace FILE_URL in index.html with your own file link.\n"],
+          { type: "text/plain" }
+        );
+        const url = URL.createObjectURL(blob);
+        triggerSave(url, FILE_NAME);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      btn.textContent = "Downloaded ✓";
+      status.textContent = "Starting download...";
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Download again";
+        prog.classList.remove("on");
+        status.textContent = "";
+      }, 2500);
+    }
+  });
+
+  // ==== floating particles ====
+  const canvas = document.getElementById("particles");
+  const ctx = canvas.getContext("2d");
+  let W, H, dots = [];
+  const COLORS = ["#b07cff", "#5ea8ff", "#8f6bff", "#ffffff"];
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.width = innerWidth * dpr;
+    H = canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(70, Math.floor(innerWidth * innerHeight / 18000));
+    dots = Array.from({ length: count }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 2.2 + 0.6,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -Math.random() * 0.4 - 0.1,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)],
+      a: Math.random() * 0.6 + 0.3
+    }));
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const d of dots) {
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.y < -10) { d.y = innerHeight + 10; d.x = Math.random() * innerWidth; }
+      if (d.x < -10) d.x = innerWidth + 10;
+      if (d.x > innerWidth + 10) d.x = -10;
+      ctx.beginPath();
+      ctx.globalAlpha = d.a;
+      ctx.fillStyle = d.c;
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      requestAnimationFrame(tick);
+    }
+  }
+
+  addEventListener("resize", resize);
+  resize();
+  tick();
+
+  // subtle 3D tilt on the card
+  const card = document.querySelector(".card");
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg)`;
+    card.style.transition = "transform 0.1s linear";
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.transform = "";
+    card.style.transition = "transform 0.5s ease";
+  });
+</script>
+</body>
+</html>
